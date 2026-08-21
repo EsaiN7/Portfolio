@@ -1,0 +1,27 @@
+---
+title: "Orbit Analytics"
+tagline: "Real-time dashboards without the real-time bill"
+summary: "A self-hostable analytics platform that streams events over WebSockets into GPU-accelerated charts. Cut infra costs 80% vs the SaaS it replaced."
+publishDate: 2026-06-14
+stack: ["TypeScript", "React", "ClickHouse", "WebSockets"]
+tags: ["data-viz", "full-stack"]
+featured: true
+repoUrl: "https://github.com/EsaiN7/orbit-analytics"
+liveUrl: "https://orbit.example.com"
+---
+
+## The problem
+
+The team was paying four figures a month for product analytics, and the
+export API rate limits made ad-hoc questions take hours instead of seconds.
+
+## Approach
+
+Event ingestion pipeline writing to ClickHouse, with a thin WebSocket layer
+for live-updating dashboards. Charts render client-side on canvas so the
+server never touches pixels.
+
+## Outcome
+
+Migrated 40+ internal dashboards. Infra spend dropped ~80%, median query
+time went from minutes to under a second.
