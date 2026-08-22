@@ -1,0 +1,74 @@
+---
+import Base from "../../layouts/Base.astro";
+
+const fiverrUrl =
+    "https://www.fiverr.com/esai_b/buying?source=avatar_menu_profile";
+
+const inputClass =
+    "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-starlight placeholder:text-starlight-dim/50 outline-none transition-colors focus:border-nebula-cyan";
+---
+
+<Base title="Contact — Esai Barron">
+    <header class="flex flex-col gap-3">
+        <h1 class="font-display text-5xl font-semibold sm:text-6xl">
+            Contact
+        </h1>
+        <p class="max-w-xl text-starlight-dim">
+            Want to work together? The fastest way to get me is Fiverr —
+            or drop a message below.
+        </p>
+    </header>
+
+    <a
+      href={fiverrUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="glass group mt-10 flex items-center justify-between gap-6 rounded-2xl p-6 transition-colors hover:bg-white/[0.07]"
+    >
+        <div class="flex flex-col gap-1">
+            <span class="font-display text-2xl font-semibold">
+                Hire me on Fiverr
+            </span>
+            <span class="text-sm text-starlight-dim">
+                Packages, reviews, and instant ordering.
+            </span>
+        </div>
+        <span
+          class="shrink-0 rounded-full bg-[#1dbf73]/20 px-5 py-2 text-sm font-medium text-[#1dbf73] transition-colors group-hover:bg-[#1dbf73]/35"
+        >
+            Order now ↗
+        </span>
+    </a>
+
+    <section class="mt-12 flex flex-col gap-5">
+        <h2 class="font-display text-3xl font-semibold">Send a message</h2>
+
+        <form class="glass flex flex-col gap-5 rounded-2xl p-6">
+            <div class="flex flex-col gap-2">
+                <label for="name" class="text-sm text-starlight-dim">Name</label>
+                <input id="name" name="name" type="text" required placeholder="Your name" class={inputClass} />
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label for="email" class="text-sm text-starlight-dim">Email</label>
+                <input id="email" name="email" type="email" required placeholder="you@example.com" class={inputClass} />
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label for="message" class="text-sm text-starlight-dim">Message</label>
+                <textarea id="message" name="message" rows="5" required placeholder="Tell me about your project..." class={inputClass}></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-fit rounded-full bg-nebula-violet/25 px-6 py-3 font-medium text-starlight transition-colors hover:bg-nebula-violet/45"
+            >
+                Send message ↗
+            </button>
+        </form>
+
+        <p class="text-xs text-starlight-dim">
+            Note: form delivery isn't wired up yet — until then, Fiverr is the reliable path.
+        </p>
+    </section>
+</Base>
