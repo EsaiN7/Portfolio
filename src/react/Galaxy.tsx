@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 const STAR_COUNT = 3000;
@@ -78,13 +78,15 @@ void main() {
 }
 `;
 
+const MAX_DELTA = 0.05;
+
 function StarField() {
     const { positions, colors, scales, phases } = useMemo(generateStars, []);
     const materialRef = useRef<THREE.ShaderMaterial>(null);
 
     useFrame((_, delta) => {
         if (materialRef.current) {
-            materialRef.current.uniforms.uTime.value += delta;
+            materialRef.current.uniforms.uTime.value += Math.min(delta, MAX_DELTA);
         }
     });
 
@@ -115,10 +117,37 @@ function StarField() {
 }
 
 export default function Galaxy() {
+    const [pageVisible, setPageVisible] = useState(true);
+    const [reducedMotion, setReducedMotion] = useState(false);
+
+    useEffect(() => {
+        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        setReducedMotion(motionQuery.matches);
+
+        const onVisibilityChange = () => setPageVisible(!document.hidden);
+        const onMotionPreferenceChange = (event: MediaQueryListEvent) =>
+            setReducedMotion(event.matches);
+
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        motionQuery.addEventListener("change", onMotionPreferenceChange);
+
+        return () => {
+            document.removeEventListener("visibilitychange", onVisibilityChange);
+            motionQuery.removeEventListener("change", onMotionPreferenceChange);
+        };
+    }, []);
+
+    const frameloop: "always" | "demand" | "never" = reducedMotion
+        ? "demand"
+        : pageVisible
+          ? "always"
+          : "never";
+
     return (
         <Canvas
             camera={{ position: [0, 0, 6], fov: 55 }}
             dpr={[1, 2]}
+            frameloop={frameloop}
             className="!absolute !inset-0"
             gl={{ antialias: false, powerPreference: "high-performance" }}
         >
