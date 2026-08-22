@@ -78,7 +78,9 @@
 
 @layer base {
   html {
-    background-color: var(--color-space-950);
+    /* NOTE: no background-color here on purpose — if <html> paints its own
+       background, <body>'s stops propagating to the page canvas and instead
+       paints ABOVE every negative-z-index layer (our starfield & glows). */
     color-scheme: dark;
     scroll-behavior: smooth;
   }

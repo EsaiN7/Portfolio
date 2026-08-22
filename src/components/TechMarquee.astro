@@ -1,0 +1,54 @@
+---
+const techs = [
+    "TypeScript",
+    "React",
+    "Astro",
+    "Node.js",
+    "Python",
+    "PostgreSQL",
+    "Docker",
+    "Git",
+    "TailwindCSS",
+    "Three.js",
+];
+
+const loop = [...techs, ...techs];
+---
+
+<section class="overflow-hidden" aria-label="Technologies I work with">
+    <div class="marquee flex w-max items-center gap-12 py-4 text-starlight-dim">
+        {
+            loop.map((tech) => (
+                <span class="flex shrink-0 items-center gap-3 font-display text-lg font-medium">
+                    <span class="size-1.5 rounded-full bg-nebula-cyan/70" />
+                    {tech}
+                </span>
+            ))
+        }
+    </div>
+</section>
+
+<style>
+    @keyframes marquee-scroll {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    .marquee {
+        animation: marquee-scroll 30s linear infinite;
+    }
+
+    .marquee:hover {
+        animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .marquee {
+            animation: none;
+        }
+    }
+</style>

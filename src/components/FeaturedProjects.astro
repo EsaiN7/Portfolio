@@ -1,0 +1,55 @@
+---
+import { getCollection } from "astro:content";
+
+const entries = await getCollection(
+    "projects",
+    ({ data }) => !data.draft && data.featured,
+);
+const sorted = entries.sort(
+    (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
+);
+---
+
+<h1 class="font-display text-5xl font-semibold mibold sm:text-6xl">
+    Featured Projects
+</h1>
+
+<p class="max-w-xl text-starlight-dim">
+    These are my favorite projects at the moment. Check back every now and then
+    for updates.
+</p>
+
+<ul class="mt-12 grid gap-6 sm:grid-cols-2">
+    {
+        sorted.map((entry) => (
+            <li>
+                <a
+                    href={`/projects/${entry.id}/`}
+                    class="glass group flex h-full flex-col gap-3 rounded-2xl p-6 transition-colors hover:bg-white/[0.07]"
+                >
+                    <div class="flex items-baseline justify-between gap-4">
+                        <h2 class="font-display text-2xl font-semibold transition-colors group-hover:text-nebula-cyan">
+                            {entry.data.title}
+                        </h2>
+                        <span class="shrink-0 text-xs text-starlight-dim">
+                            {entry.data.publishDate.getFullYear()}
+                        </span>
+                    </div>
+                    <p class="text-sm text-nebula-magenta">
+                        {entry.data.tagline}
+                    </p>
+                    <p class="text-sm leading-relaxed text-starlight-dim">
+                        {entry.data.summary}
+                    </p>
+                    <ul class="mt-auto flex flex-wrap gap-2 pt-3">
+                        {entry.data.stack.map((tech) => (
+                            <li class="rounded-full border border-white/10 px-2.5 py-0.5 text-xs text-starlight-dim">
+                                {tech}
+                            </li>
+                        ))}
+                    </ul>
+                </a>
+            </li>
+        ))
+    }
+</ul>

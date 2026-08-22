@@ -1,27 +1,39 @@
 ---
 import Base from "../layouts/Base.astro";
 import Galaxy from "../react/Galaxy";
+import FeaturedProjects from "../components/FeaturedProjects.astro";
+import TechMarquee from "../components/TechMarquee.astro";
+import ContactTeaser from "../components/ContactTeaser.astro";
 ---
 
 <Base title="Esai Barron — Software Developer">
-    <section
-        class="relative flex min-h-[80vh] flex-col items-start justify-center gap-6 overflow-hidden"
-    >
-        <div class="fixed inset-0 z-10 pointer-events-none">
-            <Galaxy client:visible />
-        </div>
+    <div class="pointer-events-none fixed inset-0 -z-10">
+        <Galaxy client:visible />
+    </div>
 
-        <div class="relative z-10 flex flex-col items-start gap-6">
+    <section class="flex min-h-[80vh] flex-col items-start justify-center gap-6">
+        <div class="relative flex flex-col items-start gap-6">
             <p class="text-sm tracking-widest text-nebula-cyan uppercase">
-                Placeholder hero — galaxy incoming
+                Part Time Amateur MMA Fighter — Full Time Software Dev.
             </p>
             <h1 class="font-display text-6xl font-semibold sm:text-7xl">
                 Esai Barron
             </h1>
             <p class="max-w-xl text-lg text-starlight-dim">
-                I build things for the web. This line is placeholder copy that
-                will be replaced by real content from the content collections.
+                When I'm not getting punched in the face for fun, I like to
+                develop webapps. Take a look at my projects while you're here.
+                If you're interested in working with me, feel free to reach out.
             </p>
         </div>
     </section>
+
+    <section class="scroll-mt-24 py-20">
+        <FeaturedProjects />
+    </section>
+
+    <TechMarquee />
+
+    <div class="mt-16 pb-8">
+        <ContactTeaser />
+    </div>
 </Base>
