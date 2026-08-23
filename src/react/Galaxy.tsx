@@ -80,14 +80,43 @@ void main() {
 
 const MAX_DELTA = 0.05;
 
-function StarField() {
+/* Parallax: how far (in world units) the camera may lean toward the cursor,
+   and what fraction of the remaining distance it closes each frame. */
+const PARALLAX_RANGE_X = 0.35;
+const PARALLAX_RANGE_Y = 0.25;
+const PARALLAX_EASE = 0.04;
+
+function StarField({ parallax }: { parallax: boolean }) {
     const { positions, colors, scales, phases } = useMemo(generateStars, []);
     const materialRef = useRef<THREE.ShaderMaterial>(null);
+    const pointerTarget = useRef({ x: 0, y: 0 });
 
-    useFrame((_, delta) => {
+    useEffect(() => {
+        const onPointerMove = (event: PointerEvent) => {
+            // Normalize screen pixels (-1..1 both axes); Y flips because
+            // screen coordinates grow downward but world coordinates grow up.
+            pointerTarget.current.x =
+                (event.clientX / window.innerWidth) * 2 - 1;
+            pointerTarget.current.y =
+                -(event.clientY / window.innerHeight) * 2 + 1;
+        };
+
+        window.addEventListener("pointermove", onPointerMove);
+        return () => window.removeEventListener("pointermove", onPointerMove);
+    }, []);
+
+    useFrame((state, delta) => {
         if (materialRef.current) {
             materialRef.current.uniforms.uTime.value += Math.min(delta, MAX_DELTA);
         }
+
+        // Lazy chase: close a fixed fraction of the remaining gap each frame.
+        // When parallax is off, the target is home (0,0), so a live toggle
+        // makes the camera glide back instead of snapping.
+        const goalX = parallax ? pointerTarget.current.x * PARALLAX_RANGE_X : 0;
+        const goalY = parallax ? pointerTarget.current.y * PARALLAX_RANGE_Y : 0;
+        state.camera.position.x += (goalX - state.camera.position.x) * PARALLAX_EASE;
+        state.camera.position.y += (goalY - state.camera.position.y) * PARALLAX_EASE;
     });
 
     return (
@@ -151,7 +180,7 @@ export default function Galaxy() {
             className="!absolute !inset-0"
             gl={{ antialias: false, powerPreference: "high-performance" }}
         >
-            <StarField />
+            <StarField parallax={!reducedMotion} />
         </Canvas>
     );
 }
