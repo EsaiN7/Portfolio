@@ -10,19 +10,25 @@ const sorted = entries.sort(
 );
 ---
 
-<h1 class="font-display text-5xl font-semibold mibold sm:text-6xl">
+<h2
+    data-reveal
+    class="font-display text-5xl font-semibold sm:text-6xl"
+>
     Featured Projects
-</h1>
+</h2>
 
-<p class="max-w-xl text-starlight-dim">
+<p data-reveal class="max-w-xl text-starlight-dim">
     These are my favorite projects at the moment. Check back every now and then
     for updates.
 </p>
 
 <ul class="mt-12 grid gap-6 sm:grid-cols-2">
     {
-        sorted.map((entry) => (
-            <li>
+        sorted.map((entry, index) => (
+            <li
+                data-reveal
+                style={`transition-delay: ${index * 80}ms`}
+            >
                 <a
                     href={`/projects/${entry.id}/`}
                     class="glass group flex h-full flex-col gap-3 rounded-2xl p-6 transition-colors hover:bg-white/[0.07]"
