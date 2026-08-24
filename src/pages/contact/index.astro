@@ -43,7 +43,7 @@ const inputClass =
     <section class="mt-12 flex flex-col gap-5">
         <h2 class="font-display text-3xl font-semibold">Send a message</h2>
 
-        <form class="glass flex flex-col gap-5 rounded-2xl p-6">
+        <form data-contact-form class="glass relative flex flex-col gap-5 rounded-2xl p-6">
             <div class="flex flex-col gap-2">
                 <label for="name" class="text-sm text-starlight-dim">Name</label>
                 <input id="name" name="name" type="text" required placeholder="Your name" class={inputClass} />
@@ -59,16 +59,71 @@ const inputClass =
                 <textarea id="message" name="message" rows="5" required placeholder="Tell me about your project..." class={inputClass}></textarea>
             </div>
 
+            <div class="absolute -left-[9999px]" aria-hidden="true">
+                <label for="website">Website</label>
+                <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    tabindex="-1"
+                    autocomplete="off"
+                />
+            </div>
+
             <button
               type="submit"
-              class="w-fit rounded-full bg-nebula-violet/25 px-6 py-3 font-medium text-starlight transition-colors hover:bg-nebula-violet/45"
+              class="w-fit rounded-full bg-nebula-violet/25 px-6 py-3 font-medium text-starlight transition-colors hover:bg-nebula-violet/45 disabled:opacity-50"
             >
                 Send message ↗
             </button>
-        </form>
 
-        <p class="text-xs text-starlight-dim">
-            Note: form delivery isn't wired up yet — until then, Fiverr is the reliable path.
-        </p>
+            <p data-contact-status role="status" class="text-sm"></p>
+        </form>
     </section>
+
+    <script>
+        const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+        const button = form?.querySelector<HTMLButtonElement>("button[type='submit']");
+        const status = document.querySelector<HTMLElement>("[data-contact-status]");
+
+        form?.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!form || !button || !status) return;
+
+            const payload = Object.fromEntries(new FormData(form));
+            const originalText = button.textContent;
+
+            button.disabled = true;
+            button.textContent = "Sending…";
+            status.textContent = "";
+
+            try {
+                const response = await fetch("/api/contact", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error ?? "Something went wrong");
+                }
+
+                status.textContent =
+                    "Message sent! I'll get back to you soon. 🚀";
+                status.className = "text-sm text-nebula-cyan";
+                form.reset();
+                button.disabled = false;
+                button.textContent = originalText;
+            } catch (error) {
+                status.textContent =
+                    error instanceof Error
+                        ? error.message
+                        : "Something went wrong";
+                status.className = "text-sm text-nebula-magenta";
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+    </script>
 </Base>
