@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import TrafficLights from "../../components/TrafficLights.astro";
 import { getCollection } from "astro:content";
 
 const entries = await getCollection("projects", ({ data }) => !data.draft);
@@ -27,6 +28,7 @@ const sorted = entries.sort(
                         href={`/projects/${entry.id}/`}
                         class="glass group flex h-full flex-col gap-3 rounded-2xl p-6 transition-colors hover:bg-white/[0.07]"
                     >
+                        <TrafficLights />
                         <div class="flex items-baseline justify-between gap-4">
                             <h2 class="font-display text-2xl font-semibold transition-colors group-hover:text-nebula-cyan">
                                 {entry.data.title}
