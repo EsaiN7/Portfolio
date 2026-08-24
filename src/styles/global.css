@@ -113,6 +113,22 @@
   }
 }
 
+/* ---------- Lenis smooth scroll ---------- */
+/* Lenis stamps these classes on <html> while it's driving the wheel. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  /* Lenis owns smoothing now; native smooth would fight it frame-by-frame. */
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     html.reveal-ready [data-reveal] {
         opacity: 0;
