@@ -14,7 +14,55 @@ const contactSchema = z.object({
 
 const RECIPIENT = "esaibarron@gmail.com";
 
+/* --- Rate limiting -------------------------------------------------------
+   Fixed-window, per-IP, in memory. Caveat: serverless instances don't share
+   memory, so this caps bursts per-instance rather than globally. A
+   production-grade version would use a shared store (e.g. Upstash Redis). */
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 3;
+
+const hits = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+    const now = Date.now();
+    const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+
+    if (recent.length >= RATE_MAX_REQUESTS) {
+        hits.set(ip, recent);
+        return true;
+    }
+
+    recent.push(now);
+    hits.set(ip, recent);
+
+    // Memory hygiene: drop fully-expired IPs so the Map can't grow forever.
+    if (hits.size > 1000) {
+        for (const [key, times] of hits) {
+            if (times.every((t) => now - t >= RATE_WINDOW_MS)) {
+                hits.delete(key);
+            }
+        }
+    }
+
+    return false;
+}
+
 export const POST: APIRoute = async ({ request }) => {
+    // Vercel's edge sets x-forwarded-for with the real client IP.
+    const ip =
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+        "unknown";
+
+    if (isRateLimited(ip)) {
+        return Response.json(
+            { error: "Too many requests — try again in a minute." },
+            {
+                status: 429,
+                headers: { "Retry-After": "60" },
+            },
+        );
+    }
+
     let body: unknown;
     try {
         body = await request.json();
