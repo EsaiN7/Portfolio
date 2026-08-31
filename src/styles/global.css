@@ -113,6 +113,17 @@
   }
 }
 
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ---------- Lenis smooth scroll ---------- */
 /* Lenis stamps these classes on <html> while it's driving the wheel. */
 html.lenis,

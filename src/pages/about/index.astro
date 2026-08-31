@@ -1,19 +1,73 @@
 ---
 import Base from "../../layouts/Base.astro";
+import ImageRotator from "../../react/ImageRotator";
+import type { RotatorImage } from "../../react/ImageRotator";
+
+const photos: RotatorImage[] = [
+    {
+        src: "/images/IMG_3459-EDIT.jpg",
+        alt: "Esai Barron",
+        caption: "Me driving a duckboat in Boston, MA",
+    },
+    {
+        src: "/images/IMG_4506.JPG",
+        alt: "Esai Barron",
+        caption: "Me and one of my 2 insane cats",
+    },
+    {
+        src: "/images/Gemini_Generated_Image_ja6f55ja6f55ja6f.jpg",
+        alt: "Esai Barron",
+        caption: "My wife and I along the Boston Bay",
+    },
+];
 ---
 
 <Base title="About — Esai Barron">
-    <header class="flex flex-col gap-3">
+    <header class="flex flex-col gap-6">
         <h1 class="font-display text-5xl font-semibold sm:text-6xl">About</h1>
-        <p class="max-w-xl text-starlight-dim">A little bit about me.</p>
 
-        <div class="flex gap-3">
-            I am a software developer from Texas. I attended Angelo State
-            University in San Angelo, TX. I'm a huge fan of MMA. I love to fight
-            and watch MMA matches. I live with my 2 cats and wife. I'm Catholic
-            and I love the Church. Saint Michael the Archangel, defend us.
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
+            <div class="w-full max-w-sm shrink-0">
+                <ImageRotator images={photos} client:visible />
+            </div>
+
+            <div class="flex max-w-xl flex-col gap-4 text-starlight-dim">
+                <p>
+                    I'm a software developer from Texas. I studied at Angelo
+                    State University in San Angelo, and that's where I fell in
+                    love with building things out of code. Being able to build something
+                    and see it come to life is awesome.
+                </p>
+                <p>
+                    Away from the keyboard I'm an amateur MMA fighter. The sport
+                    has been a part of my life for years, both as a fan and now
+                    in the gym. It keeps me grounded and honest. It's also a
+                    good reminder that a lot of things worth doing are hard,
+                    and that you always have to stay humble. Some of the best fighters
+                    I've met come from backgrounds you wouldn't expect.
+                </p>
+                <p>
+                    I'm Catholic, and my faith is central to how I live. Coming
+                    to the faith was something that took a lot of time and prayer,
+                    but it has been the most important thing I've ever done.
+                    When I get a chance to sit down with a book I'm usually
+                    reaching for Brandon Sanderson or Dostoevsky, along with a
+                    good bit of the writings of the Church fathers and the
+                    saints. And I never get tired of old Star Wars books even if
+                    the franchise is a shell of what it used to be.
+                </p>
+                <p>
+                    Music is always on around here. My taste jumps around a lot,
+                    from Clairo to Tyler, the Creator to Cocteau Twins to TV
+                    Girl, depending on the mood. And when I want to unwind with
+                    a game, I don't think anything has ever topped Skyrim, Mass
+                    Effect, or Monster Hunter for me.
+                </p>
+                <p>
+                    I live with my wife and our two cats, who are a constant source of
+                    chewed cables and laughs. God bless you, and thanks for stopping by.
+                </p>
+            </div>
         </div>
-
-        <p>20 + CMB + 26</p>
     </header>
 </Base>
