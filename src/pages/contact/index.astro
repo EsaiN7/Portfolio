@@ -82,48 +82,60 @@ const inputClass =
     </section>
 
     <script>
-        const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
-        const button = form?.querySelector<HTMLButtonElement>("button[type='submit']");
-        const status = document.querySelector<HTMLElement>("[data-contact-status]");
+        const initContactForm = () => {
+            const form =
+                document.querySelector<HTMLFormElement>("[data-contact-form]");
+            if (!form || form.dataset.bound === "true") return;
+            form.dataset.bound = "true";
 
-        form?.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            if (!form || !button || !status) return;
+            const button = form.querySelector<HTMLButtonElement>(
+                "button[type='submit']",
+            );
+            const status =
+                form.querySelector<HTMLElement>("[data-contact-status]");
 
-            const payload = Object.fromEntries(new FormData(form));
-            const originalText = button.textContent;
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                if (!button || !status) return;
 
-            button.disabled = true;
-            button.textContent = "Sending…";
-            status.textContent = "";
+                const payload = Object.fromEntries(new FormData(form));
+                const originalText = button.textContent;
 
-            try {
-                const response = await fetch("/api/contact", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                });
-                const result = await response.json();
+                button.disabled = true;
+                button.textContent = "Sending…";
+                status.textContent = "";
 
-                if (!response.ok) {
-                    throw new Error(result.error ?? "Something went wrong");
+                try {
+                    const response = await fetch("/api/contact", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload),
+                    });
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.error ?? "Something went wrong");
+                    }
+
+                    status.textContent =
+                        "Message sent! I'll get back to you soon. 🚀";
+                    status.className = "text-sm text-nebula-cyan";
+                    form.reset();
+                    button.disabled = false;
+                    button.textContent = originalText;
+                } catch (error) {
+                    status.textContent =
+                        error instanceof Error
+                            ? error.message
+                            : "Something went wrong";
+                    status.className = "text-sm text-nebula-magenta";
+                    button.disabled = false;
+                    button.textContent = originalText;
                 }
+            });
+        };
 
-                status.textContent =
-                    "Message sent! I'll get back to you soon. 🚀";
-                status.className = "text-sm text-nebula-cyan";
-                form.reset();
-                button.disabled = false;
-                button.textContent = originalText;
-            } catch (error) {
-                status.textContent =
-                    error instanceof Error
-                        ? error.message
-                        : "Something went wrong";
-                status.className = "text-sm text-nebula-magenta";
-                button.disabled = false;
-                button.textContent = originalText;
-            }
-        });
+        initContactForm();
+        document.addEventListener("astro:page-load", initContactForm);
     </script>
 </Base>

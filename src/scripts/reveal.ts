@@ -20,3 +20,4 @@ function reveal() {
 }
 
 reveal();
+document.addEventListener("astro:page-load", reveal);

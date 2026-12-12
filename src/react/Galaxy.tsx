@@ -177,7 +177,7 @@ export default function Galaxy() {
             camera={{ position: [0, 0, 6], fov: 55 }}
             dpr={[1, 2]}
             frameloop={frameloop}
-            className="!absolute !inset-0"
+            className="!absolute !inset-0 motion-safe:animate-[fade-in_0.8s_ease-out]"
             gl={{ antialias: false, powerPreference: "high-performance" }}
         >
             <StarField parallax={!reducedMotion} />
