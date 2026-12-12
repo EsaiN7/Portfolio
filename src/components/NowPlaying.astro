@@ -1,0 +1,289 @@
+---
+import { nowPlaying } from "../data/nowPlaying";
+
+const { title, artist, cover, link } = nowPlaying;
+---
+
+<div class="now-playing is-expanded" data-now-playing>
+    <div class="now-playing__card">
+        <button
+            type="button"
+            class="now-playing__disc"
+            data-now-playing-toggle
+            aria-expanded="true"
+            aria-controls="now-playing-info"
+            aria-label={`Now playing: ${title} by ${artist}`}
+        >
+            <img
+                class="now-playing__label"
+                src={cover}
+                alt={`${title} album cover`}
+                width="64"
+                height="64"
+                decoding="async"
+            />
+        </button>
+
+        <div class="now-playing__info" id="now-playing-info">
+            <p class="now-playing__eyebrow">Now spinning</p>
+            <p class="now-playing__title">{title}</p>
+            <p class="now-playing__artist">{artist}</p>
+            {
+                link && (
+                    <a
+                        class="now-playing__link"
+                        href={link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Listen ↗
+                    </a>
+                )
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    const HOLD_MS = 5000;
+
+    let introTimer: number | undefined;
+
+    const setExpanded = (root: HTMLElement, open: boolean) => {
+        root.classList.toggle("is-expanded", open);
+        root.querySelector("[data-now-playing-toggle]")?.setAttribute(
+            "aria-expanded",
+            String(open),
+        );
+    };
+
+    const initNowPlaying = () => {
+        const root = document.querySelector<HTMLElement>("[data-now-playing]");
+        if (!root || root.dataset.bound === "true") return;
+        root.dataset.bound = "true";
+
+        root.querySelector<HTMLElement>("[data-now-playing-toggle]")?.addEventListener(
+            "click",
+            () => {
+                window.clearTimeout(introTimer);
+                setExpanded(root, !root.classList.contains("is-expanded"));
+            },
+        );
+
+        window.clearTimeout(introTimer);
+        introTimer = window.setTimeout(() => {
+            if (!root.isConnected) return;
+            if (root.contains(document.activeElement)) return;
+            setExpanded(root, false);
+        }, HOLD_MS);
+    };
+
+    initNowPlaying();
+    document.addEventListener("astro:page-load", initNowPlaying);
+    document.addEventListener("astro:before-swap", () =>
+        window.clearTimeout(introTimer),
+    );
+
+    document.addEventListener("click", (event) => {
+        const root = document.querySelector<HTMLElement>("[data-now-playing]");
+        if (!root || !root.classList.contains("is-expanded")) return;
+        if (!root.contains(event.target as Node)) setExpanded(root, false);
+    });
+</script>
+
+<style>
+    .now-playing {
+        position: fixed;
+        top: 5rem;
+        left: 0.75rem;
+        z-index: 40;
+        transform-origin: left center;
+        animation: now-playing-appear 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)
+            both;
+    }
+
+    .now-playing__card {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        padding: 0.375rem;
+        border: 1px solid color-mix(in oklab, white 10%, transparent);
+        border-radius: 9999px;
+        background-color: color-mix(in oklab, white 4%, transparent);
+        backdrop-filter: blur(12px);
+        transition:
+            gap 0.35s ease,
+            padding-right 0.35s ease,
+            background-color 0.35s ease;
+    }
+
+    .now-playing__disc {
+        position: relative;
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 3.5rem;
+        height: 3.5rem;
+        padding: 0;
+        border-radius: 9999px;
+        border: 1px solid color-mix(in oklab, white 8%, transparent);
+        background:
+            radial-gradient(circle at 50% 50%, #191921 0 32%, transparent 33%),
+            repeating-radial-gradient(
+                circle at 50% 50%,
+                #08080d 0 1.5px,
+                #14141c 1.5px 3px
+            );
+        box-shadow:
+            inset 0 0 10px rgb(0 0 0 / 0.85),
+            0 6px 16px rgb(0 0 0 / 0.45);
+        cursor: pointer;
+        animation: vinyl-spin 12s linear infinite;
+    }
+
+    .now-playing__disc::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        background: conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            rgb(255 255 255 / 0.14) 24deg,
+            transparent 70deg,
+            transparent 190deg,
+            rgb(255 255 255 / 0.06) 214deg,
+            transparent 260deg
+        );
+        mix-blend-mode: screen;
+        pointer-events: none;
+    }
+
+    .now-playing__label {
+        position: relative;
+        z-index: 1;
+        width: 56%;
+        height: 56%;
+        border: 2px solid #050508;
+        border-radius: 9999px;
+        background: #050508;
+        box-shadow:
+            0 0 0 1px rgb(255 255 255 / 0.12),
+            0 2px 6px rgb(0 0 0 / 0.6);
+        object-fit: cover;
+    }
+
+    .now-playing__info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        max-width: 0;
+        min-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        visibility: hidden;
+        white-space: nowrap;
+        text-align: left;
+        transition:
+            max-width 0.4s ease,
+            opacity 0.3s ease,
+            visibility 0s linear 0.4s;
+    }
+
+    .now-playing__eyebrow {
+        font-size: 0.625rem;
+        line-height: 1.2;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--color-nebula-cyan);
+    }
+
+    .now-playing__title {
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.15;
+        color: var(--color-starlight);
+    }
+
+    .now-playing__artist {
+        font-size: 0.75rem;
+        line-height: 1.2;
+        color: var(--color-starlight-dim);
+    }
+
+    .now-playing__link {
+        margin-top: 0.15rem;
+        font-size: 0.7rem;
+        color: var(--color-nebula-cyan);
+        text-decoration: none;
+    }
+
+    .now-playing__link:hover {
+        text-decoration: underline;
+    }
+
+    .now-playing.is-expanded .now-playing__card {
+        gap: 0.875rem;
+        padding-right: 1.1rem;
+    }
+
+    .now-playing.is-expanded .now-playing__info {
+        max-width: 16rem;
+        opacity: 1;
+        visibility: visible;
+        transition:
+            max-width 0.4s ease,
+            opacity 0.3s ease 0.05s,
+            visibility 0s linear 0s;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .now-playing:hover .now-playing__card {
+            gap: 0.875rem;
+            padding-right: 1.1rem;
+        }
+
+        .now-playing:hover .now-playing__info {
+            max-width: 16rem;
+            opacity: 1;
+            visibility: visible;
+            transition:
+                max-width 0.4s ease,
+                opacity 0.3s ease 0.05s,
+                visibility 0s linear 0s;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .now-playing {
+            animation: none;
+        }
+
+        .now-playing__disc {
+            animation: none;
+        }
+
+        .now-playing__card,
+        .now-playing__info {
+            transition: none;
+        }
+    }
+
+    @keyframes now-playing-appear {
+        from {
+            opacity: 0;
+            transform: scale(0.4) translateX(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) translateX(0);
+        }
+    }
+
+    @keyframes vinyl-spin {
+        to {
+            transform: rotate(1turn);
+        }
+    }
+</style>

@@ -4,12 +4,15 @@ import Galaxy from "../react/Galaxy";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import TechMarquee from "../components/TechMarquee.astro";
 import ContactTeaser from "../components/ContactTeaser.astro";
+import NowPlaying from "../components/NowPlaying.astro";
 ---
 
 <Base title="Esai Barron — Software Developer">
     <div class="pointer-events-none fixed inset-0 -z-10">
         <Galaxy client:visible />
     </div>
+
+    <NowPlaying />
 
     <section class="flex min-h-[80vh] flex-col items-start justify-center gap-6">
         <div class="relative flex flex-col items-start gap-6">
